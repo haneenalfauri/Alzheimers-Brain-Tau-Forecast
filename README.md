@@ -105,9 +105,10 @@ Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tabl
 
 Regional prediction error of the MLP across cortical and subcortical regions (lighter colours = larger error):
 
-![Cortical map of MLP prediction error](docs/figures/brain_mae_cortical.png)
-
-![Subcortical map of MLP prediction error](docs/figures/brain_mae_subcortical.png)
+<p align="center">
+  <img src="docs/figures/brain_mae_cortical.png" alt="Cortical map of MLP prediction error" width="480">
+  <img src="docs/figures/brain_mae_subcortical.png" alt="Subcortical map of MLP prediction error" width="420">
+</p>
 
 The 20 regions where the model improves most on the baseline:
 
