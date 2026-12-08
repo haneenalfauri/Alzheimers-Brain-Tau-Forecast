@@ -120,7 +120,7 @@ Each model was rerun with three input sets, with the same nested cross-validatio
 | Inputs | Random forest | MLP |
 |---|---|---|
 | tau + Δt | 0.0899 (−5.6%) | **0.0927 (−2.7%)** |
-| tau + amyloid + Δt | **0.0899 (−5.6%)** | 0.0935 (−1.8%) |
+| tau + amyloid + Δt | 0.0899 (−5.6%) | 0.0935 (−1.8%) |
 | tau + amyloid + demographics + Δt | 0.0899 (−5.6%) | 0.0940 (−1.3%) |
 
 All random forest results are significant (p ≤ 2 × 10⁻⁵). For the MLP, only the tau-only model is (p = 0.024).
