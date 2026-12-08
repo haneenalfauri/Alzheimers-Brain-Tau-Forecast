@@ -92,7 +92,7 @@ Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tabl
 - **More inputs did not help.** Adding amyloid (80 more inputs) or demographics made the model slightly worse. With 470 training pairs, the extra inputs add more variance than signal.
 - **The hardest groups to forecast** are subjects under 60, APOE4 homozygotes and AD patients. Errors there are about 1.6× higher for both the model and the baseline. These groups change faster and less predictably, and each has only 10–22 subjects. Prediction error does not differ by sex.
 
-Regional prediction error of the MLP (lighter = larger error). Error is highest in the entorhinal cortex and medial temporal structures, where tau accumulates earliest and changes most:
+Regional prediction error of the MLP across cortical and subcortical regions (lighter colours = larger error):
 
 ![Cortical map of MLP prediction error](docs/figures/brain_mae_cortical.png)
 
