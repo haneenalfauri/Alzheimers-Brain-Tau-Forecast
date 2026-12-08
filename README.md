@@ -115,11 +115,11 @@ Where the random forest improves on the no-change baseline (red = lower error). 
 
 ### Inputs (ablation, MLP)
 
-Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tables, 311 subjects). MAE is in SUVR units, averaged per subject. p-values come from a paired Wilcoxon test of per-subject errors against the no-change baseline.
+This comparison was run with the MLP. Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tables, 311 subjects). MAE is in SUVR units, averaged per subject. p-values come from a paired Wilcoxon test of per-subject errors against the no-change baseline.
 
 | Inputs | MLP MAE | No-change MAE | Change | p |
 |---|---|---|---|---|
-| tau + Δt | **0.0927** | 0.0952 | −2.6% | **0.024** |
+| tau + Δt | **0.0927** | 0.0952 | −2.7% | **0.024** |
 | tau + amyloid + Δt | 0.0935 | 0.0952 | −1.8% | 0.50 |
 | tau + amyloid + demographics + Δt | 0.0940 | 0.0952 | −1.3% | 0.83 |
 
