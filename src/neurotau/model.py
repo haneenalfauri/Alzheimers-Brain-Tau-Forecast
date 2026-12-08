@@ -87,7 +87,10 @@ class KerasMLP:
         return self
 
     def predict(self, X):
-        return self.model.predict(X, verbose=0)
+        # Direct call instead of model.predict(): avoids rebuilding a
+        # tf.function for every new model, which floods the log with
+        # retracing warnings during cross-validation.
+        return np.asarray(self.model(np.asarray(X, dtype=np.float32), training=False))
 
 
 def keras_mlp(params: dict[str, Any], input_dim: int, output_dim: int) -> KerasMLP:
