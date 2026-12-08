@@ -4,8 +4,19 @@
 
 Given a subject's current tau-PET scan, the matching amyloid-PET scan and basic clinical information, a multi-output neural network predicts tau SUVR at the next visit in 80 brain regions. Models are evaluated with subject-level nested cross-validation against a no-change baseline, and an ablation study measures what each group of inputs contributes.
 
+## In plain words
+
+In Alzheimer's disease, a protein called **tau** slowly builds up in the brain, starting near the memory centres and spreading outward over years. More tau means more damage and more memory loss.
+
+If we could predict **where and how fast tau will grow in a particular person**, it would help choose the right patients for drug trials, check whether a treatment is slowing the disease, and plan care earlier. Tau scans are expensive, so they can't simply be repeated every few months.
+
+This project trains a neural network to look at a person's brain scan today and **predict their next scan**, region by region. Tau changes slowly, so "nothing will change" is already a decent guess. The model is only useful if it beats that guess, so every result is compared against it.
+
+**Result:** the model beats "no change", but only slightly (2.6% lower error), and it does best in the regions where Alzheimer's tau spreads early. Over 1–2 years, tau changes about as much as the measurement noise in the scans, so better forecasts will need longer follow-up or cleaner measurements, not just bigger models.
+
 ## Contents
 
+- [In plain words](#in-plain-words)
 - [Background](#background)
 - [Data](#data)
 - [Method](#method)
