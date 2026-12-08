@@ -113,6 +113,19 @@ Where the random forest improves on the no-change baseline (red = lower error). 
   <img src="docs/figures/brain_rf_improvement_subcortical.png" alt="Random forest improvement over baseline, subcortical" width="420">
 </p>
 
+**Random forest vs. MLP, region by region** (red = better than no change, blue = worse). The random forest improves almost every region; the MLP helps in temporal and parietal regions but is slightly worse than the baseline in many frontal and medial ones. Note the different colour scales (±10% vs. ±7%).
+
+<table>
+<tr>
+<th>Random forest</th>
+<th>MLP</th>
+</tr>
+<tr>
+<td><img src="docs/figures/brain_rf_improvement_cortical.png" alt="Random forest improvement over baseline" width="400"></td>
+<td><img src="docs/figures/brain_mlp_improvement_cortical.png" alt="MLP improvement over baseline" width="400"></td>
+</tr>
+</table>
+
 ### Inputs (ablation)
 
 Each model was rerun with three input sets, with the same nested cross-validation. Values are MAE (SUVR) and % change vs. the no-change baseline (0.0952).
