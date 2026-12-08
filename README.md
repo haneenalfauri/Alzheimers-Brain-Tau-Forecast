@@ -1,4 +1,4 @@
-# Neuro-Tau
+# Alzheimers-Brain-Tau-Forecast
 
 **Predicting regional tau-PET accumulation in Alzheimer's disease from longitudinal ADNI imaging.**
 
@@ -162,7 +162,7 @@ The 20 regions where the model improves most on the baseline:
 ## Project structure
 
 ```
-Neuro-Tau/
+Alzheimers-Brain-Tau-Forecast/
 ├── notebooks/
 │   ├── neuro_tau_pipeline.ipynb   # end-to-end analysis (Colab friendly)
 │   └── model_comparison.ipynb     # MLP vs ridge, random forest and baselines
@@ -186,8 +186,8 @@ Neuro-Tau/
 ## Getting started
 
 ```bash
-git clone https://github.com/haneenalfauri/Neuro-Tau.git
-cd Neuro-Tau
+git clone https://github.com/haneenalfauri/Alzheimers-Brain-Tau-Forecast.git
+cd Alzheimers-Brain-Tau-Forecast
 pip install -e ".[keras,brain,dev]"
 ```
 
