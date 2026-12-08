@@ -60,6 +60,7 @@ def subgroup_mae(data: PairData, y_pred: np.ndarray) -> dict[str, pd.DataFrame]:
     meta["baseline"] = np.abs(data.y_next - data.y_current).mean(axis=1)
     meta["age_group"] = pd.cut(meta["age"], AGE_BINS, labels=AGE_LABELS, right=False)
     meta["sex"] = meta["sex_male"].map({1: "Male", 0: "Female"})
+    meta["apoe4"] = meta["apoe4"].astype(int)
 
     out = {}
     for col in ("age_group", "sex", "apoe4", "dx"):

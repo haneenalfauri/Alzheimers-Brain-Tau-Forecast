@@ -43,7 +43,17 @@ All data come from the [Alzheimer's Disease Neuroimaging Initiative (ADNI)](http
 3. Add covariates from ADNIMERGE. Age at scan is baseline age plus time since the baseline visit.
 4. Keep subjects with at least two usable tau scans.
 
-The 2024 analysis (February 2024 ADNI tables) produced 588 scans from 263 subjects across five baseline diagnoses: cognitively unimpaired (CU), subjective memory complaints (SMC), early and late MCI, and AD.
+With the February 2024 ADNI tables this gives **781 tau scans from 311 subjects** (470 consecutive-scan pairs):
+
+| Baseline diagnosis | Subjects | Scans | Age, mean ± SD | Male | APOE4 carriers |
+|---|---|---|---|---|---|
+| Cognitively normal (CN) | 81 | 207 | 75.1 ± 7.5 | 48% | 30% |
+| Subjective memory complaints (SMC) | 109 | 265 | 71.4 ± 5.7 | 32% | 45% |
+| Early MCI | 51 | 133 | 71.6 ± 7.0 | 61% | 45% |
+| Late MCI | 48 | 121 | 73.4 ± 8.1 | 58% | 50% |
+| Alzheimer's disease (AD) | 22 | 55 | 73.3 ± 9.8 | 73% | 64% |
+
+Age, sex and APOE4 status all differ across diagnostic groups (ANOVA / χ², p < 0.01).
 
 ## Method
 
@@ -65,14 +75,24 @@ scan i ──► [Δt, tau_i (80), amyloid_i (80), age, sex, APOE4, diagnosis] �
 
 ## Findings
 
-From the 2024 analysis:
+Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tables, 311 subjects). MAE is in SUVR units, averaged per subject. p-values come from a paired Wilcoxon test of per-subject errors against the no-change baseline.
 
-- MLPs captured regional tau trajectories across all diagnostic groups. The best configurations used 4 hidden layers with ELU or leaky-ReLU activations.
-- Prediction error was similar for men and women.
-- Error was highest for **younger subjects (< 60)** and for **APOE4 homozygotes**. Both groups are small in ADNI and tend to progress faster and less predictably.
-- The ablation pointed to demographic information (age, sex, APOE4) as an important input alongside regional tau.
+| Inputs | MLP MAE | No-change MAE | Change | p |
+|---|---|---|---|---|
+| tau + Δt | **0.0927** | 0.0952 | −2.6% | **0.024** |
+| tau + amyloid + Δt | 0.0935 | 0.0952 | −1.8% | 0.50 |
+| tau + amyloid + demographics + Δt | 0.0940 | 0.0952 | −1.3% | 0.83 |
 
-The pipeline was refactored in 2026 to tighten the evaluation: subject-level scaling inside every fold, a proper inner-loop model selection with refitting, amyloid matching by date rather than calendar year, an explicit no-change baseline, and per-subject statistics. Running `notebooks/neuro_tau_pipeline.ipynb` on the ADNI tables reproduces all tables and figures.
+**What this shows**
+
+- **"No change" is a strong baseline.** Over a typical 1–2 year interval, the error from assuming tau stays the same (≈ 0.095 SUVR) is about as large as the change itself. Regional tau-PET change at this time scale is largely measurement noise.
+- **Only the tau-only model beats it significantly**, and by a small margin (2.6%, p = 0.024). The largest gains are in temporal and posterior regions where tau accumulates early: middle temporal, fusiform, temporal pole, posterior cingulate and precuneus (4–7% per region).
+- **More inputs did not help.** Adding amyloid (80 more inputs) or demographics made the model slightly worse. With 470 training pairs, the extra inputs add more variance than signal.
+- **The hardest groups to forecast** are subjects under 60, APOE4 homozygotes and AD patients. Errors there are about 1.6× higher for both the model and the baseline. These groups change faster and less predictably, and each has only 10–22 subjects. Prediction error does not differ by sex.
+
+![Per-region MAE, model vs baseline](docs/figures/region_mae.png)
+
+![MAE by age group, sex and APOE4](docs/figures/subgroup_mae.png)
 
 ## Project structure
 
@@ -126,6 +146,7 @@ The script writes the ablation table, per-region and per-subgroup errors, the se
 
 ## Limitations and next steps
 
+- **Signal-to-noise.** Larger composite regions (e.g. Braak-stage meta-ROIs), more regularisation, or a linear multi-output model are natural next comparisons given how close the results are to the baseline.
 - **Small, imbalanced subgroups.** Few subjects are under 60 or carry two APOE4 copies, so subgroup estimates are uncertain.
 - **Short follow-up.** Most subjects have 2–3 tau scans, so each subject contributes only a few transitions.
 - **Measurement noise.** Test–retest variability of tau-PET SUVR is of the same order as the annual change in many regions. A noise model, or targets averaged over larger regions, would help separate signal from noise.
