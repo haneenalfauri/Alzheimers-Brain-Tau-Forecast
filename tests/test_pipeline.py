@@ -4,9 +4,9 @@ import pytest
 
 from neurotau.cv import fit_predict, nested_cv, subject_folds
 from neurotau.data import baseline_covariates, build_dataset, tau_columns
-from neurotau.evaluation import region_mae, subgroup_mae, summary
+from neurotau.evaluation import compare_models, region_mae, subgroup_mae, summary
 from neurotau.features import build_pairs
-from neurotau.model import MeanChange, sklearn_mlp
+from neurotau.model import MeanChange, random_forest, ridge, sklearn_mlp
 from neurotau.regions import N_REGIONS, find_region_columns, ggseg_label
 from neurotau.synthetic import make_synthetic_adni
 
@@ -111,3 +111,18 @@ def test_nested_cv_end_to_end(dataset):
     assert s.shape[0] == 2
     assert len(region_mae(data, y_pred)) == 80
     assert set(subgroup_mae(data, y_pred)) == {"age_group", "sex", "apoe4", "dx"}
+
+
+def test_model_comparison(dataset):
+    df, _ = dataset
+    data = build_pairs(df, "tau")
+    preds = {}
+    for name, factory, grid in [
+        ("ridge", ridge, {"alpha": [1.0, 100.0]}),
+        ("random forest", random_forest, {"n_estimators": [50], "min_samples_leaf": [5]}),
+    ]:
+        res = nested_cv(data, factory, grid, outer_splits=3, inner_splits=2, verbose=False)
+        preds[name] = res.predictions(len(data), 80)
+    table = compare_models(data, preds)
+    assert set(table.index) == {"no change", "ridge", "random forest"}
+    assert table["MAE"].notna().all()

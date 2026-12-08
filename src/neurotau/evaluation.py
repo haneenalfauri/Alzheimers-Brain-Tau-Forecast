@@ -74,3 +74,23 @@ def subgroup_mae(data: PairData, y_pred: np.ndarray) -> dict[str, pd.DataFrame]:
             }
         )
     return out
+
+
+def compare_models(data: PairData, predictions: dict[str, np.ndarray]) -> pd.DataFrame:
+    """Side-by-side comparison of several models' out-of-fold predictions.
+
+    Every model is compared with the no-change baseline using a paired
+    Wilcoxon test on per-subject errors. Rows are sorted by MAE.
+    """
+    base_err = subject_errors(data, data.y_current)
+    rows = {"no change": {"MAE": base_err.mean(), "vs no change": 0.0, "p (vs no change)": np.nan}}
+    for name, pred in predictions.items():
+        err = subject_errors(data, pred)
+        rows[name] = {
+            "MAE": err.mean(),
+            "vs no change": 100 * (err.mean() - base_err.mean()) / base_err.mean(),
+            "p (vs no change)": wilcoxon(err, base_err).pvalue,
+        }
+    df = pd.DataFrame(rows).T.sort_values("MAE")
+    df["vs no change"] = df["vs no change"].map(lambda v: f"{v:+.1f}%")
+    return df

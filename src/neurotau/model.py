@@ -143,4 +143,63 @@ class MeanChange:
         return np.zeros((len(X), self.output_dim), dtype=np.float32)
 
 
-FACTORIES = {"keras": keras_mlp, "sklearn": sklearn_mlp}
+class RidgeModel:
+    """Linear multi-output regression with an L2 penalty."""
+
+    def __init__(self, input_dim=None, output_dim=None, alpha: float = 1.0, **_):
+        from sklearn.linear_model import Ridge
+
+        self.model = Ridge(alpha=alpha)
+
+    def fit(self, X, y, sample_weight=None):
+        self.model.fit(X, y, sample_weight=sample_weight)
+        return self
+
+    def predict(self, X):
+        return self.model.predict(X)
+
+
+def ridge(params: dict[str, Any], input_dim: int, output_dim: int) -> RidgeModel:
+    return RidgeModel(input_dim, output_dim, **params)
+
+
+class ForestModel:
+    """Random forest; scikit-learn handles the 80 outputs natively."""
+
+    def __init__(self, input_dim=None, output_dim=None, n_estimators: int = 300,
+                 max_depth: int | None = None, min_samples_leaf: int = 5,
+                 max_features: float | str = 0.3, seed: int = 0, **_):
+        from sklearn.ensemble import RandomForestRegressor
+
+        self.model = RandomForestRegressor(
+            n_estimators=n_estimators,
+            max_depth=max_depth,
+            min_samples_leaf=min_samples_leaf,
+            max_features=max_features,
+            random_state=seed,
+            n_jobs=-1,
+        )
+
+    def fit(self, X, y, sample_weight=None):
+        self.model.fit(X, y, sample_weight=sample_weight)
+        return self
+
+    def predict(self, X):
+        return self.model.predict(X).reshape(len(X), -1)
+
+
+def random_forest(params: dict[str, Any], input_dim: int, output_dim: int) -> ForestModel:
+    return ForestModel(input_dim, output_dim, **params)
+
+
+def mean_change(params: dict[str, Any], input_dim: int, output_dim: int) -> MeanChange:
+    return MeanChange(input_dim, output_dim)
+
+
+FACTORIES = {
+    "keras": keras_mlp,
+    "sklearn": sklearn_mlp,
+    "ridge": ridge,
+    "random_forest": random_forest,
+    "mean_change": mean_change,
+}

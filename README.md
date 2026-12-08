@@ -121,14 +121,15 @@ The 20 regions where the model improves most on the baseline:
 ```
 Neuro-Tau/
 ├── notebooks/
-│   └── neuro_tau_pipeline.ipynb   # end-to-end analysis (Colab friendly)
+│   ├── neuro_tau_pipeline.ipynb   # end-to-end analysis (Colab friendly)
+│   └── model_comparison.ipynb     # MLP vs ridge, random forest and baselines
 ├── scripts/
 │   └── run_nested_cv.py           # command-line version of the full study
 ├── src/neurotau/
 │   ├── regions.py                 # 80-region definition, ggseg label mapping
 │   ├── data.py                    # load + merge tau, amyloid, ADNIMERGE
 │   ├── features.py                # consecutive-visit pairs, feature sets
-│   ├── model.py                   # Keras MLP (+ scikit-learn stand-in)
+│   ├── model.py                   # Keras MLP, ridge, random forest, baselines
 │   ├── cv.py                      # subject-level nested cross-validation
 │   ├── evaluation.py              # MAE, baseline comparison, subgroups
 │   ├── plotting.py                # cohort, region and subgroup figures
