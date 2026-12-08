@@ -113,22 +113,24 @@ Where the random forest improves on the no-change baseline (red = lower error). 
   <img src="docs/figures/brain_rf_improvement_subcortical.png" alt="Random forest improvement over baseline, subcortical" width="420">
 </p>
 
-### Inputs (ablation, MLP)
+### Inputs (ablation)
 
-This comparison was run with the MLP. Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tables, 311 subjects). MAE is in SUVR units, averaged per subject. p-values come from a paired Wilcoxon test of per-subject errors against the no-change baseline.
+Each model was rerun with three input sets, with the same nested cross-validation. Values are MAE (SUVR) and % change vs. the no-change baseline (0.0952).
 
-| Inputs | MLP MAE | No-change MAE | Change | p |
-|---|---|---|---|---|
-| tau + Δt | **0.0927** | 0.0952 | −2.7% | **0.024** |
-| tau + amyloid + Δt | 0.0935 | 0.0952 | −1.8% | 0.50 |
-| tau + amyloid + demographics + Δt | 0.0940 | 0.0952 | −1.3% | 0.83 |
+| Inputs | Random forest | MLP |
+|---|---|---|
+| tau + Δt | 0.0899 (−5.6%) | **0.0927 (−2.7%)** |
+| tau + amyloid + Δt | **0.0899 (−5.6%)** | 0.0935 (−1.8%) |
+| tau + amyloid + demographics + Δt | 0.0899 (−5.6%) | 0.0940 (−1.3%) |
+
+All random forest results are significant (p ≤ 2 × 10⁻⁵). For the MLP, only the tau-only model is (p = 0.024).
 
 **What this shows**
 
 - **"No change" is a strong baseline.** Over a typical 1–2 year interval, the error from assuming tau stays the same (≈ 0.095 SUVR) is about as large as the change itself. Regional tau-PET change at this time scale is largely measurement noise.
 - **Simpler models beat the neural network.** With 470 training pairs and a weak signal, a random forest (−5.6%) and even a linear model (−3.5%) outperform the MLP (−2.7%). The extra flexibility of the network does not pay off at this sample size.
 - **Gains follow the disease.** The largest improvements are in temporal and parietal regions where Alzheimer's tau accumulates early.
-- **More inputs did not help.** Adding amyloid (80 more inputs) or demographics made the model slightly worse. With 470 training pairs, the extra inputs add more variance than signal.
+- **More inputs did not help.** For the random forest, adding amyloid and demographics changed nothing (MAE 0.0899 in all three cases): the forecast is driven by current tau and the time to the next scan. For the MLP, the extra inputs made it slightly worse, since with 470 training pairs they add more variance than signal.
 - **The hardest groups to forecast** are subjects under 60, APOE4 homozygotes and AD patients. Errors there are about 1.6× higher for both the model and the baseline. These groups change faster and less predictably, and each has only 10–22 subjects. Prediction error does not differ by sex.
 
 Regional prediction error of the MLP (lighter colours = larger error):
