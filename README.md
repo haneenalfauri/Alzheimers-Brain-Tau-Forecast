@@ -55,6 +55,8 @@ With the February 2024 ADNI tables this gives **781 tau scans from 311 subjects*
 
 Age, sex and APOE4 status all differ across diagnostic groups (ANOVA / χ², p < 0.01).
 
+![Age at first tau scan by diagnosis and sex](docs/figures/cohort_age.png)
+
 ## Method
 
 ```
@@ -89,6 +91,14 @@ Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tabl
 - **Only the tau-only model beats it significantly**, and by a small margin (2.6%, p = 0.024). The largest gains are in temporal and posterior regions where tau accumulates early: middle temporal, fusiform, temporal pole, posterior cingulate and precuneus (4–7% per region).
 - **More inputs did not help.** Adding amyloid (80 more inputs) or demographics made the model slightly worse. With 470 training pairs, the extra inputs add more variance than signal.
 - **The hardest groups to forecast** are subjects under 60, APOE4 homozygotes and AD patients. Errors there are about 1.6× higher for both the model and the baseline. These groups change faster and less predictably, and each has only 10–22 subjects. Prediction error does not differ by sex.
+
+Regional prediction error of the MLP (lighter = larger error). Error is highest in the entorhinal cortex and medial temporal structures, where tau accumulates earliest and changes most:
+
+![Cortical map of MLP prediction error](docs/figures/brain_mae_cortical.png)
+
+![Subcortical map of MLP prediction error](docs/figures/brain_mae_subcortical.png)
+
+The 20 regions where the model improves most on the baseline:
 
 ![Per-region MAE, model vs baseline](docs/figures/region_mae.png)
 
