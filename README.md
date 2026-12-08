@@ -2,7 +2,7 @@
 
 **Predicting regional tau-PET accumulation in Alzheimer's disease from longitudinal ADNI imaging.**
 
-Given a subject's current tau-PET scan, the matching amyloid-PET scan and basic clinical information, a multi-output neural network predicts tau SUVR at the next visit in 80 brain regions. Models are evaluated with subject-level nested cross-validation against a no-change baseline, and an ablation study measures what each group of inputs contributes.
+Given a subject's current tau-PET scan, the matching amyloid-PET scan and basic clinical information, machine learning models predict tau SUVR at the next visit in 80 brain regions. A neural network (MLP), ridge regression and a random forest are compared under the same subject-level nested cross-validation, against a no-change baseline, and an ablation study measures what each group of inputs contributes.
 
 ## In plain words
 
@@ -10,9 +10,9 @@ In Alzheimer's disease, a protein called **tau** slowly builds up in the brain, 
 
 If we could predict **where and how fast tau will grow in a particular person**, it would help choose the right patients for drug trials, check whether a treatment is slowing the disease, and plan care earlier. Tau scans are expensive, so they can't simply be repeated every few months.
 
-This project trains a neural network to look at a person's brain scan today and **predict their next scan**, region by region. Tau changes slowly, so "nothing will change" is already a decent guess. The model is only useful if it beats that guess, so every result is compared against it.
+This project trains machine learning models to look at a person's brain scan today and **predict their next scan**, region by region. Tau changes slowly, so "nothing will change" is already a decent guess. The model is only useful if it beats that guess, so every result is compared against it.
 
-**Result:** the model beats "no change", but only slightly (2.6% lower error), and it does best in the regions where Alzheimer's tau spreads early. Over 1–2 years, tau changes about as much as the measurement noise in the scans, so better forecasts will need longer follow-up or cleaner measurements, not just bigger models.
+**Result:** the best model, a random forest, cuts prediction error by 5.6% compared with "no change", with the biggest gains (10–14%) in temporal and parietal regions where Alzheimer's tau spreads early. Simpler models beat the neural network. Over 1–2 years, tau changes about as much as the measurement noise in the scans, so better forecasts will need longer follow-up or cleaner measurements, not just bigger models.
 
 ## Contents
 
@@ -88,6 +88,33 @@ scan i ──► [Δt, tau_i (80), amyloid_i (80), age, sex, APOE4, diagnosis] �
 
 ## Findings
 
+### Model comparison
+
+All models use the same inputs (current tau + time to next scan), the same folds and the same patients. MAE is in SUVR units, averaged per subject; p-values are paired Wilcoxon tests of per-subject errors against the no-change baseline.
+
+| Model | MAE | vs. no change | p |
+|---|---|---|---|
+| **Random forest** | **0.0899** | **−5.6%** | **3 × 10⁻⁶** |
+| Ridge regression | 0.0918 | −3.5% | 0.004 |
+| MLP (Keras) | 0.0927 | −2.7% | 0.024 |
+| Mean change | 0.0944 | −0.8% | 0.57 |
+| No change | 0.0952 | – | – |
+
+The random forest is also significantly better than ridge regression, the runner-up (paired Wilcoxon p = 3 × 10⁻⁵).
+
+<p align="center">
+  <img src="docs/figures/model_comparison.png" alt="Model comparison" width="460">
+</p>
+
+Where the random forest improves on the no-change baseline (red = lower error). It improves in almost every region, most strongly in inferior and middle temporal, fusiform, inferior parietal and precuneus cortex (10–14%):
+
+<p align="center">
+  <img src="docs/figures/brain_rf_improvement_cortical.png" alt="Random forest improvement over baseline, cortical" width="480">
+  <img src="docs/figures/brain_rf_improvement_subcortical.png" alt="Random forest improvement over baseline, subcortical" width="420">
+</p>
+
+### Inputs (ablation, MLP)
+
 Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tables, 311 subjects). MAE is in SUVR units, averaged per subject. p-values come from a paired Wilcoxon test of per-subject errors against the no-change baseline.
 
 | Inputs | MLP MAE | No-change MAE | Change | p |
@@ -99,11 +126,12 @@ Out-of-fold results from 5 × 5 nested cross-validation (February 2024 ADNI tabl
 **What this shows**
 
 - **"No change" is a strong baseline.** Over a typical 1–2 year interval, the error from assuming tau stays the same (≈ 0.095 SUVR) is about as large as the change itself. Regional tau-PET change at this time scale is largely measurement noise.
-- **Only the tau-only model beats it significantly**, and by a small margin (2.6%, p = 0.024). The largest gains are in temporal and posterior regions where tau accumulates early: middle temporal, fusiform, temporal pole, posterior cingulate and precuneus (4–7% per region).
+- **Simpler models beat the neural network.** With 470 training pairs and a weak signal, a random forest (−5.6%) and even a linear model (−3.5%) outperform the MLP (−2.7%). The extra flexibility of the network does not pay off at this sample size.
+- **Gains follow the disease.** The largest improvements are in temporal and parietal regions where Alzheimer's tau accumulates early.
 - **More inputs did not help.** Adding amyloid (80 more inputs) or demographics made the model slightly worse. With 470 training pairs, the extra inputs add more variance than signal.
 - **The hardest groups to forecast** are subjects under 60, APOE4 homozygotes and AD patients. Errors there are about 1.6× higher for both the model and the baseline. These groups change faster and less predictably, and each has only 10–22 subjects. Prediction error does not differ by sex.
 
-Regional prediction error of the MLP across cortical and subcortical regions (lighter colours = larger error):
+Regional prediction error of the MLP (lighter colours = larger error):
 
 <p align="center">
   <img src="docs/figures/brain_mae_cortical.png" alt="Cortical map of MLP prediction error" width="480">
