@@ -221,7 +221,9 @@ The script writes the ablation table, per-region and per-subgroup errors, the se
 
 ## Acknowledgements
 
-Data collection and sharing for this project was funded by the Alzheimer's Disease Neuroimaging Initiative (ADNI). Investigators within ADNI contributed to the design and implementation of ADNI and/or provided data but did not participate in the analysis or writing of this work. A complete list of ADNI investigators is available on the ADNI website.
+Data used in this project were obtained from the Alzheimer's Disease Neuroimaging Initiative (ADNI) database ([adni.loni.usc.edu](https://adni.loni.usc.edu)). The investigators within ADNI contributed to the design and implementation of ADNI and/or provided data but did not participate in the analysis or writing of this work. A complete listing of ADNI investigators can be found at [ADNI_Acknowledgement_List.pdf](http://adni.loni.usc.edu/wp-content/uploads/how_to_apply/ADNI_Acknowledgement_List.pdf). ADNI's full funding acknowledgement is given in the [ADNI manuscript citation guidelines](https://adni.loni.usc.edu/wp-content/themes/adni_2023/documents/ADNI_Manuscript_Citations.pdf).
+
+Regional tau and amyloid SUVRs were produced by the UC Berkeley ADNI PET core; the processing methods are described in the documents distributed with the `UCBERKELEY_*` tables on LONI. Brain maps are drawn with the Python port of [ggseg](https://github.com/ggseg).
 
 ## License
 
